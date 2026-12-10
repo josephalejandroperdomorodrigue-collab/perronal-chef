@@ -1,0 +1,7 @@
+Golden Retriever photography
+
+Source: Unsplash
+Image URL: https://images.unsplash.com/photo-1552053831-71594a27632d
+License: Unsplash License (https://unsplash.com/license)
+
+The optimized local WebP file is stored as public/golden-retriever.webp.

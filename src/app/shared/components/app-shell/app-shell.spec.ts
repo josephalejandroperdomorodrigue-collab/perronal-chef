@@ -23,6 +23,16 @@ describe('AppShell', () => {
     expect(element.textContent).toContain('Perronal');
   });
 
+  it('does not render the educational context indicator', async () => {
+    const fixture = TestBed.createComponent(AppShell);
+    await fixture.whenStable();
+
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('.topbar__context')).toBeNull();
+    expect(element.textContent).not.toContain('Herramienta educativa de nutrición canina');
+  });
+
   it('toggles the mobile menu with the button', async () => {
     const fixture = TestBed.createComponent(AppShell);
     fixture.detectChanges();

@@ -202,22 +202,6 @@
   color: var(--pc-forest);
 }
 
-.topbar__context {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-size: 0.77rem;
-  color: var(--pc-muted);
-}
-
-.topbar__dot {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 999px;
-  background: var(--pc-sage);
-  box-shadow: 0 0 0 4px var(--pc-mint);
-}
-
 .topbar__user {
   display: flex;
   align-items: center;
@@ -358,10 +342,6 @@
 }
 
 @media (max-width: 560px) {
-  .topbar__context {
-    display: none;
-  }
-
   .topbar__account {
     display: none;
   }
