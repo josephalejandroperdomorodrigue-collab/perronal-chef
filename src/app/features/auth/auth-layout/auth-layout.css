@@ -18,10 +18,34 @@
   gap: 2rem;
   overflow: hidden;
   padding: clamp(1.5rem, 4vw, 3rem);
-  background:
-    radial-gradient(circle at 82% 18%, rgba(217, 144, 86, 0.4), transparent 46%),
-    linear-gradient(150deg, #49372d, #684638 68%, #8d503c);
+  isolation: isolate;
+  background: #49372d;
   color: var(--pc-white);
+}
+
+.auth__brand::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.auth__photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  animation: auth-photo-in 0.9s ease-out both;
+}
+
+.auth__brand::after {
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(49, 34, 25, 0.48) 0%, rgba(49, 34, 25, 0.12) 38%, rgba(49, 34, 25, 0.72) 100%),
+    linear-gradient(90deg, rgba(73, 55, 45, 0.72) 0%, rgba(73, 55, 45, 0.3) 58%, rgba(73, 55, 45, 0.16) 100%);
 }
 
 .auth__logo,
@@ -137,40 +161,6 @@
   color: color-mix(in srgb, var(--pc-mint) 58%, transparent);
 }
 
-.auth__art {
-  position: absolute;
-  right: -8rem;
-  bottom: -8rem;
-  z-index: 0;
-  display: grid;
-  place-items: center;
-  width: 30rem;
-  height: 30rem;
-  border: 1px dashed rgba(232, 240, 230, 0.18);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.03);
-}
-
-.auth__art::before {
-  content: "";
-  position: absolute;
-  inset: 4.5rem;
-  border: 1px solid rgba(232, 240, 230, 0.12);
-  border-radius: 50%;
-}
-
-.auth__art pc-icon {
-  display: grid;
-  place-items: center;
-  width: 7rem;
-  height: 7rem;
-  padding: 1.4rem;
-  border-radius: 32px;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--pc-mint);
-  transform: rotate(-6deg);
-}
-
 /* ---------- Panel del formulario ---------- */
 
 .auth__panel {
@@ -224,5 +214,23 @@
 
   .auth__mobile-logo {
     display: flex;
+  }
+}
+
+@keyframes auth-photo-in {
+  from {
+    opacity: 0;
+    transform: scale(1.025);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth__photo {
+    animation: none;
   }
 }

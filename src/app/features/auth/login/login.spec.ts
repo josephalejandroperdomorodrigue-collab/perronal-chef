@@ -44,4 +44,16 @@ describe('LoginPage', () => {
 
     expect(element.querySelector('#login-password')?.getAttribute('type')).toBe('text');
   });
+
+  it('renders the local Golden Retriever photo as decorative brand art', () => {
+    const fixture = TestBed.createComponent(LoginPage);
+    fixture.detectChanges();
+
+    const photo = fixture.nativeElement.querySelector(
+      '.auth__photo',
+    ) as HTMLImageElement | null;
+
+    expect(photo?.getAttribute('src')).toBe('golden-retriever.webp');
+    expect(photo?.getAttribute('aria-hidden')).toBe('true');
+  });
 });
