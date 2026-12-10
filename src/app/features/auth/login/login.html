@@ -1,0 +1,88 @@
+<pc-auth-layout>
+  <section class="auth-card pc-card pc-card--padded">
+    <header class="auth-card__head">
+      <p class="pc-eyebrow">Bienvenido de nuevo</p>
+      <h2>Inicia sesión</h2>
+      <p>Continúa organizando la alimentación y el seguimiento de tus perros.</p>
+    </header>
+
+    <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (error()) {
+        <div class="auth-alert" role="alert">
+          <pc-icon name="info" [size]="18" />
+          <span>{{ error() }}</span>
+        </div>
+      }
+
+      <div class="pc-field">
+        <label class="pc-label" for="login-email">Correo electrónico</label>
+        <input
+          id="login-email"
+          class="pc-input"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="tu@correo.com"
+          [attr.aria-invalid]="email.touched && email.invalid"
+          [attr.aria-describedby]="
+            email.touched && email.invalid ? 'login-email-error' : null
+          "
+        />
+        @if (email.touched && email.hasError('required')) {
+          <p id="login-email-error" class="pc-error">El correo es obligatorio.</p>
+        } @else if (email.touched && email.hasError('email')) {
+          <p id="login-email-error" class="pc-error">Escribe un correo válido.</p>
+        }
+      </div>
+
+      <div class="pc-field">
+        <div class="auth-form__label-row">
+          <label class="pc-label" for="login-password">Contraseña</label>
+          <button
+            class="auth-form__toggle"
+            type="button"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          >
+            {{ showPassword() ? 'Ocultar' : 'Mostrar' }}
+          </button>
+        </div>
+        <input
+          id="login-password"
+          class="pc-input"
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+          placeholder="Tu contraseña"
+          [attr.aria-invalid]="password.touched && password.invalid"
+          [attr.aria-describedby]="
+            password.touched && password.invalid ? 'login-password-error' : null
+          "
+        />
+        @if (password.touched && password.hasError('required')) {
+          <p id="login-password-error" class="pc-error">La contraseña es obligatoria.</p>
+        } @else if (password.touched && password.hasError('minlength')) {
+          <p id="login-password-error" class="pc-error">
+            La contraseña debe tener al menos 8 caracteres.
+          </p>
+        }
+      </div>
+
+      <button
+        class="pc-btn pc-btn--primary auth-form__submit"
+        type="submit"
+        [disabled]="submitting()"
+      >
+        {{ submitting() ? 'Entrando...' : 'Entrar' }}
+        @if (!submitting()) {
+          <pc-icon name="arrow-right" [size]="18" />
+        }
+      </button>
+    </form>
+
+    <p class="auth-card__switch">
+      ¿Todavía no tienes cuenta?
+      <a routerLink="/registro">Crear una cuenta</a>
+    </p>
+  </section>
+</pc-auth-layout>

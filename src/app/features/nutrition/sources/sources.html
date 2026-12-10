@@ -1,0 +1,102 @@
+<pc-page-header
+  eyebrow="Transparencia"
+  title="Fuentes y advertencias"
+  description="Cada valor nutricional de Perronal Chef debe poder rastrearse hasta un documento oficial. Aquí están las fuentes, su versión, su alcance y el uso exacto dentro de la aplicación."
+>
+  <span class="pc-badge">Base de conocimiento {{ version }}</span>
+</pc-page-header>
+
+<section class="intro pc-card pc-card--padded">
+  <div class="intro__item">
+    <span class="intro__icon"><pc-icon name="book" [size]="21" /></span>
+    <div>
+      <h2>No usamos blogs ni foros</h2>
+      <p>
+        Las estimaciones se apoyan en guías de FEDIAF, WSAVA, AAHA y la referencia del NRC. No
+        usamos Wikipedia, páginas comerciales ni recetas virales como fundamento.
+      </p>
+    </div>
+  </div>
+  <div class="intro__item">
+    <span class="intro__icon"><pc-icon name="scale" [size]="21" /></span>
+    <div>
+      <h2>Un mínimo no es una recomendación universal</h2>
+      <p>
+        FEDIAF publica niveles mínimos para alimentos completos, no porcentajes ideales para cada
+        perro. La app los muestra como referencia y los separa de la estimación de energía.
+      </p>
+    </div>
+  </div>
+  <div class="intro__item">
+    <span class="intro__icon"><pc-icon name="shield" [size]="21" /></span>
+    <div>
+      <h2>Fuera de alcance</h2>
+      <p>
+        No formulamos dietas terapéuticas, no tratamos enfermedades y no validamos recetas caseras o
+        BARF como nutricionalmente completas. Eso requiere un veterinario o nutricionista.
+      </p>
+    </div>
+  </div>
+</section>
+
+<p class="version-note">
+  Última revisión del registro: {{ accessedAt }} · Versión de la base: {{ version }}
+</p>
+
+<section class="sources" aria-label="Documentos de referencia">
+  @for (source of sources; track source.id) {
+    <article class="source pc-card pc-card--padded" [id]="source.id">
+      <div class="source__top">
+        <span class="pc-badge pc-badge--neutral">{{ source.kind }}</span>
+        <span class="source__date">{{ source.published }}</span>
+      </div>
+
+      <p class="source__org">{{ source.organization }}</p>
+      <h2 class="source__title">{{ source.title }}</h2>
+      <p class="source__meta">Versión {{ source.version }} · Consultado el {{ source.accessed }}</p>
+
+      <p class="source__scope">{{ source.scope }}</p>
+
+      <div class="source__use">
+        <strong>Uso en Perronal Chef</strong>
+        <p>{{ source.useInApp }}</p>
+      </div>
+
+      <a
+        class="source__link"
+        [href]="source.url"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Abrir documento oficial
+        <pc-icon name="arrow-right" [size]="15" />
+      </a>
+    </article>
+  }
+</section>
+
+<section class="criteria pc-card pc-card--padded">
+  <p class="pc-eyebrow">Criterios del proyecto</p>
+  <h2 class="pc-section-title">Cómo decidimos qué información entra</h2>
+
+  <ul class="criteria__list">
+    <li><pc-icon name="check" [size]="15" /> Organismo veterinario o científico reconocido.</li>
+    <li><pc-icon name="check" [size]="15" /> Documento con versión y fecha identificables.</li>
+    <li><pc-icon name="check" [size]="15" /> Alcance explícito: especie, etapa de vida y contexto.</li>
+    <li><pc-icon name="check" [size]="15" /> Trazabilidad hasta la tabla o sección utilizada.</li>
+    <li><pc-icon name="check" [size]="15" /> Separación entre energía estimada y requerimiento completo.</li>
+    <li><pc-icon name="check" [size]="15" /> Cuando no hay certeza, se muestra una advertencia y no un número.</li>
+  </ul>
+</section>
+
+<section class="disclaimer">
+  <pc-icon name="info" [size]="20" />
+  <div>
+    <strong>Perronal Chef es una herramienta educativa y de organización.</strong>
+    <p>
+      No sustituye la evaluación de un veterinario, no formula dietas terapéuticas y no garantiza
+      que una dieta sea nutricionalmente completa. Ante cualquier duda sobre salud, peso o
+      alimentación, consulta a un profesional.
+    </p>
+  </div>
+</section>

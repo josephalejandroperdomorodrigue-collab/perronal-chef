@@ -1,0 +1,43 @@
+:host {
+  display: block;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem) 1.25rem;
+  text-align: center;
+}
+
+.empty__icon {
+  display: grid;
+  place-items: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  margin-bottom: 0.35rem;
+  border-radius: 999px;
+  background: var(--pc-mint);
+  color: var(--pc-forest);
+}
+
+.empty__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--pc-forest-deep);
+}
+
+.empty__message {
+  max-width: 42ch;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--pc-muted);
+}
+
+.empty__actions:empty {
+  display: none;
+}
+
+.empty__actions {
+  margin-top: 0.6rem;
+}

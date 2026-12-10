@@ -1,0 +1,365 @@
+<pc-page-header
+  eyebrow="Nutrición"
+  title="Calculadora nutricional"
+  description="Estima la energía diaria de un perro adulto sano a partir de su peso, su edad y su nivel de actividad. El resultado es un punto de partida, nunca una prescripción."
+>
+  <span class="pc-badge">FEDIAF 2025 · WSAVA</span>
+</pc-page-header>
+
+<section class="scope pc-card">
+  <span class="scope__icon"><pc-icon name="shield" [size]="21" /></span>
+  <div class="scope__copy">
+    <strong>Alcance de esta versión</strong>
+    <p>
+      Solo perros adultos sanos con condición corporal 4–5. Cachorros, gestación, lactancia,
+      enfermedades, dietas terapéuticas, planes de pérdida de peso o un BCS fuera de ese rango
+      se derivan a un veterinario. En razas gigantes el crecimiento puede prolongarse: si aún
+      no ha alcanzado su tamaño adulto, consulta antes de usar la estimación.
+    </p>
+  </div>
+  <a class="scope__link" routerLink="/fuentes">
+    Ver criterios
+    <pc-icon name="arrow-right" [size]="15" />
+  </a>
+</section>
+
+<div class="calc">
+  <section class="calc__form pc-card pc-card--padded">
+    <header class="calc__head">
+      <span class="step">1</span>
+      <div>
+        <h2>Elige un perro</h2>
+        <p>Usaremos su peso, edad y condición corporal como base.</p>
+      </div>
+    </header>
+
+    @if (dogs().length === 0) {
+      <div class="no-dogs">
+        <span class="no-dogs__icon"><pc-icon name="paw" [size]="24" /></span>
+        <div>
+          <strong>Primero necesitas un perfil</strong>
+          <p>Crea un perro adulto sano para poder preparar su estimación energética.</p>
+        </div>
+        <a class="pc-btn pc-btn--secondary pc-btn--sm" routerLink="/perros/nuevo">
+          Crear perfil
+        </a>
+      </div>
+    } @else {
+      <div class="pc-field">
+        <label class="pc-label" for="calc-dog">Perfil del perro</label>
+        <select
+          id="calc-dog"
+          class="pc-select"
+          [value]="effectiveDogId()"
+          (change)="onDogChange($event)"
+        >
+          @for (dog of dogs(); track dog.id) {
+            <option [value]="dog.id" [selected]="dog.id === effectiveDogId()">
+              {{ dog.name }} · {{ dog.breed || 'Raza sin especificar' }}
+            </option>
+          }
+        </select>
+      </div>
+
+      @if (selectedDog(); as dog) {
+        @let bcs = bodyCondition(dog.bcs);
+        <div class="dog-summary">
+          <div class="dog-summary__head">
+            <span class="dog-summary__avatar"><pc-icon name="paw" [size]="19" /></span>
+            <strong>{{ dog.name }}</strong>
+            <span class="pc-badge pc-badge--{{ bcs.tone }}">
+              {{ bcs.label }} · {{ dog.bcs }}/9
+            </span>
+          </div>
+
+          <dl class="dog-summary__facts">
+            <div>
+              <dt>Peso</dt>
+              <dd>{{ formatWeight(dog.weightKg) }}</dd>
+            </div>
+            <div>
+              <dt>Edad</dt>
+              <dd>{{ calculateAgeLabel(dog.birthDate) }}</dd>
+            </div>
+            <div>
+              <dt>Condición</dt>
+              <dd>{{ bcs.label }}</dd>
+            </div>
+          </dl>
+        </div>
+      }
+    }
+
+    <hr class="pc-divider calc__divider" />
+
+    <header class="calc__head">
+      <span class="step">2</span>
+      <div>
+        <h2>Nivel de actividad</h2>
+        <p>Elige la opción que mejor describa su rutina habitual.</p>
+      </div>
+    </header>
+
+    <div class="pc-field">
+      <label class="pc-label" for="calc-activity">Actividad habitual</label>
+      <select
+        id="calc-activity"
+        class="pc-select"
+        [value]="activity()"
+        (change)="onActivityChange($event)"
+      >
+        @for (option of activities; track option.value) {
+          <option [value]="option.value" [selected]="option.value === activity()">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+      <p class="pc-hint">{{ activityHint() }}</p>
+    </div>
+
+    <hr class="pc-divider calc__divider" />
+
+    <header class="calc__head">
+      <span class="step">3</span>
+      <div>
+        <h2>Salud y contexto</h2>
+        <p>Si marcas alguna de estas condiciones, no calcularemos una recomendación.</p>
+      </div>
+    </header>
+
+    <div class="checks">
+      @if (showGestation()) {
+        <label class="check">
+          <input
+            type="checkbox"
+            [checked]="health().gestationOrLactation"
+            (change)="setFlag('gestationOrLactation', $event)"
+          />
+          <span>
+            <strong>Gestación o lactancia</strong>
+            <small>Requiere una estimación veterinaria específica.</small>
+          </span>
+        </label>
+      }
+
+      <label class="check">
+        <input
+          type="checkbox"
+          [checked]="health().diseaseOrTherapeuticDiet"
+          (change)="setFlag('diseaseOrTherapeuticDiet', $event)"
+        />
+        <span>
+          <strong>Enfermedad diagnosticada o dieta terapéutica</strong>
+          <small>Las necesidades pueden cambiar por la condición clínica.</small>
+        </span>
+      </label>
+
+      <label class="check">
+        <input
+          type="checkbox"
+          [checked]="health().weightLossPlan"
+          (change)="setFlag('weightLossPlan', $event)"
+        />
+        <span>
+          <strong>Plan de pérdida de peso</strong>
+          <small>El manejo del peso debe supervisarlo un veterinario.</small>
+        </span>
+      </label>
+    </div>
+
+    <div class="calc__action">
+      <button
+        class="pc-btn pc-btn--primary"
+        type="button"
+        [disabled]="!selectedDog()"
+        (click)="calculate()"
+      >
+        <pc-icon name="calculator" [size]="18" />
+        Calcular estimación
+      </button>
+      <p class="preview-note">
+        <pc-icon name="info" [size]="15" />
+        Solo estimamos energía. No evaluamos proteínas, grasas, minerales ni vitaminas.
+      </p>
+    </div>
+  </section>
+
+  <aside class="calc__result pc-card pc-card--padded" aria-live="polite">
+    @if (result(); as r) {
+      <header class="result__head">
+        <div>
+          <p class="result__eyebrow">Resultado</p>
+          <h2>{{ r.status === 'ok' ? 'Estimación diaria' : r.status === 'referral' ? 'Derivación veterinaria' : 'Faltan datos' }}</h2>
+        </div>
+        <span class="result__badge result__badge--{{ r.status }}">{{ statusLabel(r.status) }}</span>
+      </header>
+
+      @if (r.status === 'ok') {
+        <div class="result__main">
+          <span class="result__main-label">MER estimado</span>
+          <strong class="result__main-value">{{ formatMer(r) }}</strong>
+          <small>kcal / día</small>
+          <p class="result__factor">
+            {{ r.activityLabel }} · {{ formatFactors(r) }} kcal/kg<sup>0,75</sup>
+          </p>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <span class="metric__label">RER</span>
+            <strong class="metric__value">{{ formatKcal(r.rerKcal) }}</strong>
+            <small>kcal / día</small>
+          </div>
+          <div class="metric">
+            <span class="metric__label">Referencia por edad</span>
+            <strong class="metric__value">{{ formatAgeReference(r) }}</strong>
+            <small>{{ r.ageReference?.label }}</small>
+          </div>
+        </div>
+
+        <p class="result__method">
+          RER = 70 × kg<sup>0,75</sup> · MER = factor FEDIAF × kg<sup>0,75</sup>.
+          La referencia por edad es una tabla alternativa: no se suma al MER por actividad.
+        </p>
+
+        @if (r.warnings.length > 0) {
+          <ul class="result__warnings">
+            @for (warning of r.warnings; track warning) {
+              <li><pc-icon name="info" [size]="14" /> {{ warning }}</li>
+            }
+          </ul>
+        }
+
+        <p class="result__note">
+          <pc-icon name="shield" [size]="16" />
+          La energía estimada no es una dieta completa ni sustituye una valoración veterinaria.
+          Ajusta la cantidad según los cambios de peso y condición corporal.
+        </p>
+
+        <a class="result__link" routerLink="/fuentes">
+          Ver fuentes y advertencias
+          <pc-icon name="arrow-right" [size]="15" />
+        </a>
+      } @else {
+        <div class="result__state">
+          <span class="result__state-icon">
+            <pc-icon [name]="r.status === 'referral' ? 'shield' : 'info'" [size]="26" />
+          </span>
+          <div>
+            <strong>
+              {{ r.status === 'referral' ? 'No calculamos una recomendación para este perro' : 'Completa el perfil para calcular' }}
+            </strong>
+            <p>
+              {{ r.status === 'referral'
+                ? 'Por seguridad, esta versión solo estima energía en perros adultos sanos con BCS 4–5. Un veterinario debe valorar el caso.'
+                : 'La calculadora necesita peso, condición corporal y fecha de nacimiento válidos.' }}
+            </p>
+          </div>
+        </div>
+
+        <ul class="result__reasons">
+          @for (reason of r.reasons; track reason) {
+            <li>{{ reason }}</li>
+          }
+          @for (field of r.missingFields; track field) {
+            <li>{{ field }}</li>
+          }
+        </ul>
+
+        <a class="pc-btn pc-btn--secondary pc-btn--sm" [routerLink]="editLink()">
+          Revisar perfil
+        </a>
+
+        <a class="result__link" routerLink="/fuentes">
+          Ver criterios y fuentes
+          <pc-icon name="arrow-right" [size]="15" />
+        </a>
+      }
+    } @else {
+      <header class="result__head">
+        <div>
+          <p class="result__eyebrow">Resultado</p>
+          <h2>Estimación diaria</h2>
+        </div>
+        <span class="result__badge">Sin calcular</span>
+      </header>
+
+      <div class="result__empty">
+        <span class="result__icon"><pc-icon name="calculator" [size]="28" /></span>
+        <p>
+          Elige un perro, su actividad y revisa las condiciones de salud. Después pulsa
+          “Calcular estimación” para ver el gasto en reposo y el valor diario.
+        </p>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric__label">RER</span>
+          <strong class="metric__value">—</strong>
+          <small>kcal / día</small>
+        </div>
+        <div class="metric">
+          <span class="metric__label">MER</span>
+          <strong class="metric__value">—</strong>
+          <small>kcal / día</small>
+        </div>
+      </div>
+
+      <p class="result__note">
+        <pc-icon name="shield" [size]="16" />
+        La energía estimada no es una dieta completa ni sustituye una valoración veterinaria.
+      </p>
+
+      <a class="result__link" routerLink="/fuentes">
+        Ver fuentes y advertencias
+        <pc-icon name="arrow-right" [size]="15" />
+      </a>
+    }
+  </aside>
+</div>
+
+<section class="explain" aria-label="Cómo funciona la estimación">
+  <article class="pc-card pc-card--padded explain__card">
+    <p class="pc-eyebrow">Qué calcularemos</p>
+    <h2>RER y MER no son lo mismo</h2>
+    <ul class="explain__list">
+      <li>
+        <span class="explain__dot"></span>
+        <span><strong>RER:</strong> gasto en reposo con la fórmula 70 × kg<sup>0,75</sup> (NRC 2006).</span>
+      </li>
+      <li>
+        <span class="explain__dot"></span>
+        <span><strong>MER:</strong> energía diaria según actividad, con los factores de FEDIAF 2025 (Tabla VII-7).</span>
+      </li>
+      <li>
+        <span class="explain__dot"></span>
+        <span>La <strong>referencia por edad</strong> (Tabla VII-6) se muestra aparte y no se suma.</span>
+      </li>
+    </ul>
+  </article>
+
+  <article class="pc-card pc-card--padded explain__card explain__card--soft">
+    <p class="pc-eyebrow">Antes de continuar</p>
+    <h2>Energía no es nutrición completa</h2>
+    <p>
+      Cubrir las calorías no garantiza cubrir proteínas, grasas, minerales o vitaminas. La
+      suficiencia nutricional exige evaluar la dieta completa con criterios FEDIAF y supervisión
+      profesional.
+    </p>
+  </article>
+
+  <article class="pc-card pc-card--padded explain__card explain__card--warning">
+    <p class="pc-eyebrow">Fuera de alcance</p>
+    <h2>Cuándo no usar esta calculadora</h2>
+    <ul class="explain__list">
+      <li><span class="explain__dot"></span> Cachorros en crecimiento.</li>
+      <li><span class="explain__dot"></span> Gestación o lactancia.</li>
+      <li><span class="explain__dot"></span> Enfermedades, dietas terapéuticas o planes de pérdida de peso.</li>
+      <li><span class="explain__dot"></span> BCS fuera de 4–5.</li>
+    </ul>
+    <p class="explain__warning">
+      <pc-icon name="info" [size]="15" />
+      En estos casos, consulta a un veterinario o nutricionista canino.
+    </p>
+  </article>
+</section>

@@ -1,0 +1,283 @@
+<pc-page-header
+  eyebrow="Diario"
+  title="Alimentación"
+  description="Registra croquetas, comida cocida o BARF con su porción, horario y la energía de la etiqueta si está disponible. Un registro no convierte una dieta en completa."
+>
+  <a
+    class="pc-btn pc-btn--primary"
+    [routerLink]="['/alimentacion/nueva']"
+    [queryParams]="newMealQueryParams()"
+  >
+    <pc-icon name="plus" [size]="18" />
+    Registrar comida
+  </a>
+</pc-page-header>
+
+@if (dogs().length === 0) {
+  <section class="pc-card pc-card--padded">
+    <pc-empty-state
+      icon="paw"
+      title="Primero crea un perfil"
+      message="Las comidas se registran por perro. Crea su ficha para empezar el diario de alimentación."
+    >
+      <a class="pc-btn pc-btn--primary" routerLink="/perros/nuevo">
+        Crear perfil
+        <pc-icon name="arrow-right" [size]="16" />
+      </a>
+    </pc-empty-state>
+  </section>
+} @else {
+  <section class="filters pc-card" aria-label="Filtros del diario">
+    <div class="pc-field">
+      <label class="pc-label" for="meal-dog-filter">Perro</label>
+      <select
+        id="meal-dog-filter"
+        class="pc-select"
+        [value]="effectiveDogId()"
+        (change)="onDogFilter($event)"
+      >
+        <option value="todos">Todos los perros</option>
+        @for (dog of dogs(); track dog.id) {
+          <option [value]="dog.id" [selected]="dog.id === effectiveDogId()">
+            {{ dog.name }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="pc-field">
+      <label class="pc-label" for="meal-date-filter">Fecha</label>
+      <input
+        id="meal-date-filter"
+        class="pc-input"
+        type="date"
+        [value]="dateFilter()"
+        (change)="onDateFilter($event)"
+      />
+    </div>
+
+    <div class="filter-actions">
+      <button class="pc-btn pc-btn--secondary pc-btn--sm" type="button" (click)="showToday()">
+        Hoy
+      </button>
+      <button
+        class="pc-btn pc-btn--ghost pc-btn--sm"
+        type="button"
+        [attr.aria-pressed]="allDates()"
+        (click)="toggleAllDates()"
+      >
+        {{ allDates() ? 'Ver un día' : 'Todo el historial' }}
+      </button>
+    </div>
+  </section>
+
+  <section class="meal-summary" aria-label="Resumen del diario">
+    <article class="summary-card pc-card">
+      <span class="summary-card__icon"><pc-icon name="bowl" [size]="19" /></span>
+      <div>
+        <p class="summary-card__label">Registros</p>
+        <p class="summary-card__value">{{ totals().count }}</p>
+        <p class="summary-card__hint">
+          {{ selectedDog()?.name ?? 'Todos los perros' }} · {{ filterLabel() }}
+        </p>
+      </div>
+    </article>
+
+    <article class="summary-card pc-card">
+      <span class="summary-card__icon"><pc-icon name="scale" [size]="19" /></span>
+      <div>
+        <p class="summary-card__label">Porción total</p>
+        <p class="summary-card__value">{{ formatGrams(totals().grams) }}</p>
+        <p class="summary-card__hint">Suma de gramos registrados</p>
+      </div>
+    </article>
+
+    <article class="summary-card pc-card">
+      <span class="summary-card__icon"><pc-icon name="calculator" [size]="19" /></span>
+      <div>
+        <p class="summary-card__label">Energía registrada</p>
+        <p class="summary-card__value">
+          {{ formatKcal(totals().energyKcal) }}
+          @if (totals().energyKcal !== null) {
+            <small>kcal</small>
+          }
+        </p>
+        <p class="summary-card__hint">
+          {{ totals().knownEnergyCount }} de {{ totals().count }} con dato de etiqueta
+        </p>
+      </div>
+    </article>
+  </section>
+
+  @if (totals().unknownEnergyCount > 0) {
+    <p class="summary-note">
+      <pc-icon name="info" [size]="15" />
+      La energía total solo suma comidas con kcal por 100 g. No se estiman valores que no estén
+      en la etiqueta y tampoco se comparan automáticamente con el MER: la actividad no forma
+      parte de este registro.
+    </p>
+  }
+
+  @if (meals().length === 0) {
+    <section class="pc-card pc-card--padded">
+      <pc-empty-state
+        icon="bowl"
+        title="Todavía no hay comidas registradas"
+        message="Añade la primera comida del día. Puedes registrar la marca, los gramos y la energía que indique el envase."
+      >
+        <a
+          class="pc-btn pc-btn--primary"
+          [routerLink]="['/alimentacion/nueva']"
+          [queryParams]="newMealQueryParams()"
+        >
+          Registrar la primera comida
+          <pc-icon name="arrow-right" [size]="16" />
+        </a>
+      </pc-empty-state>
+    </section>
+  } @else if (filteredMeals().length === 0) {
+    <section class="pc-card pc-card--padded">
+      <pc-empty-state
+        icon="calendar"
+        title="No hay comidas con estos filtros"
+        message="Prueba otro perro u otra fecha, o consulta todo el historial."
+      >
+        <button class="pc-btn pc-btn--secondary" type="button" (click)="resetFilters()">
+          Volver a hoy
+        </button>
+      </pc-empty-state>
+    </section>
+  } @else {
+    <div class="meal-timeline">
+      @for (group of groupedMeals(); track group.date) {
+        <section class="meal-day" aria-label="Comidas del {{ group.label }}">
+          <header class="meal-day__head">
+            <h2>{{ group.label }}</h2>
+            <span class="pc-badge pc-badge--neutral">
+              {{ group.meals.length }}
+              {{ group.meals.length === 1 ? 'registro' : 'registros' }}
+            </span>
+          </header>
+
+          <div class="meal-list">
+            @for (meal of group.meals; track meal.id) {
+              @let kind = foodKindOption(meal.foodKind);
+              @let energy = energyFor(meal);
+              @let warning = warningFor(meal);
+
+              <article class="meal-card pc-card">
+                <div class="meal-card__top">
+                  <span class="meal-time">
+                    <pc-icon name="clock" [size]="14" />
+                    {{ meal.time }}
+                  </span>
+
+                  <div class="meal-badges">
+                    <span class="pc-badge pc-badge--neutral">{{ mealTypeLabel(meal.mealType) }}</span>
+                    <span class="pc-badge pc-badge--{{ kind.tone }}">{{ kind.shortLabel }}</span>
+                  </div>
+                </div>
+
+                <div class="meal-card__identity">
+                  <h3>{{ meal.foodName }}</h3>
+                  <p>
+                    <pc-icon name="paw" [size]="14" />
+                    {{ dogName(meal.dogId) }}
+                  </p>
+                </div>
+
+                <dl class="meal-card__facts">
+                  <div>
+                    <dt>Porción</dt>
+                    <dd>{{ formatGrams(meal.amountGrams) }}</dd>
+                  </div>
+                  <div>
+                    <dt>Energía de la porción</dt>
+                    <dd>
+                      @if (energy !== null) {
+                        {{ formatKcal(energy) }} kcal
+                      } @else {
+                        Sin dato de etiqueta
+                      }
+                    </dd>
+                  </div>
+                </dl>
+
+                @if (meal.notes) {
+                  <p class="meal-card__notes">{{ meal.notes }}</p>
+                }
+
+                @if (warning) {
+                  <p class="meal-warning">
+                    <pc-icon name="info" [size]="14" />
+                    {{ warning }}
+                  </p>
+                }
+
+                <div class="meal-card__actions">
+                  <a
+                    class="pc-btn pc-btn--secondary pc-btn--sm"
+                    [routerLink]="editLink(meal)"
+                  >
+                    <pc-icon name="edit" [size]="15" />
+                    Editar
+                  </a>
+                  <button
+                    class="pc-btn pc-btn--danger pc-btn--sm"
+                    type="button"
+                    (click)="requestDelete(meal)"
+                  >
+                    <pc-icon name="trash" [size]="15" />
+                    Eliminar
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
+    </div>
+
+    <p class="meal-footnote">
+      <pc-icon name="shield" [size]="15" />
+      La energía de la porción se calcula solo con el dato de la etiqueta. No evalúa proteínas,
+      grasas, minerales ni vitaminas, y no confirma que la dieta sea completa.
+      <a routerLink="/fuentes">Ver fuentes</a>
+    </p>
+  }
+}
+
+@if (pendingDelete(); as meal) {
+  <div class="modal">
+    <button
+      class="modal__backdrop"
+      type="button"
+      aria-label="Cancelar eliminación"
+      (click)="cancelDelete()"
+    ></button>
+
+    <section
+      class="modal__card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-meal-title"
+      aria-describedby="delete-meal-description"
+    >
+      <span class="modal__icon"><pc-icon name="trash" [size]="24" /></span>
+      <h2 id="delete-meal-title">Eliminar este registro</h2>
+      <p id="delete-meal-description">
+        Se borrará “{{ meal.foodName }}” del diario de {{ dogName(meal.dogId) }}. Esta acción no
+        se puede deshacer.
+      </p>
+
+      <div class="modal__actions">
+        <button class="pc-btn pc-btn--secondary" type="button" (click)="cancelDelete()">
+          Cancelar
+        </button>
+        <button class="pc-btn pc-btn--danger-solid" type="button" (click)="confirmDelete()">
+          Sí, eliminar
+        </button>
+      </div>
+    </section>
+  </div>
+}

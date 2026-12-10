@@ -1,0 +1,372 @@
+:host {
+  display: block;
+}
+
+/* ---------- Filtros ---------- */
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 0.65fr) auto;
+  gap: 0.75rem;
+  align-items: end;
+  padding: 0.9rem;
+  margin-bottom: 0.85rem;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.05rem;
+}
+
+/* ---------- Resumen ---------- */
+
+.meal-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.summary-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.9rem;
+}
+
+.summary-card__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 10px;
+  background: var(--pc-mint);
+  color: var(--pc-forest);
+}
+
+.summary-card__label {
+  font-size: 0.7rem;
+  font-weight: 650;
+  color: var(--pc-muted);
+}
+
+.summary-card__value {
+  margin-top: 0.1rem;
+  font-size: 1.35rem;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--pc-forest-deep);
+}
+
+.summary-card__value small {
+  font-size: 0.68rem;
+  font-weight: 650;
+  color: var(--pc-muted);
+}
+
+.summary-card__hint {
+  margin-top: 0.15rem;
+  font-size: 0.67rem;
+  line-height: 1.4;
+  color: var(--pc-muted);
+}
+
+.summary-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0.75rem 0 1rem;
+  font-size: 0.73rem;
+  line-height: 1.55;
+  color: var(--pc-muted);
+}
+
+.summary-note pc-icon {
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+}
+
+/* ---------- Historial ---------- */
+
+.meal-timeline {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.1rem;
+}
+
+.meal-day {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.meal-day__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0.15rem;
+}
+
+.meal-day__head h2 {
+  font-size: 0.98rem;
+  letter-spacing: -0.01em;
+  color: var(--pc-forest-deep);
+}
+
+.meal-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.meal-card {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.meal-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--pc-forest-soft) 35%, var(--pc-line));
+  box-shadow: var(--pc-shadow-md);
+}
+
+.meal-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.meal-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--pc-forest);
+}
+
+.meal-badges {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.meal-card__identity {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.meal-card__identity h3 {
+  font-size: 1.03rem;
+  letter-spacing: -0.01em;
+  color: var(--pc-forest-deep);
+}
+
+.meal-card__identity p {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.73rem;
+  color: var(--pc-muted);
+}
+
+.meal-card__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.7rem;
+  border-radius: var(--pc-radius-sm);
+  background: var(--pc-cream);
+}
+
+.meal-card__facts dt {
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pc-muted);
+}
+
+.meal-card__facts dd {
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--pc-forest-deep);
+}
+
+.meal-card__notes {
+  padding: 0.6rem 0.7rem;
+  border-left: 3px solid var(--pc-sage);
+  border-radius: 0 var(--pc-radius-sm) var(--pc-radius-sm) 0;
+  background: color-mix(in srgb, var(--pc-mint) 45%, var(--pc-white));
+  font-size: 0.77rem;
+  line-height: 1.55;
+  color: var(--pc-muted);
+}
+
+.meal-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--pc-warning) 22%, var(--pc-line));
+  border-radius: var(--pc-radius-sm);
+  background: var(--pc-warning-bg);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--pc-warning);
+}
+
+.meal-warning pc-icon {
+  flex: 0 0 auto;
+  margin-top: 0.05rem;
+}
+
+.meal-card__actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--pc-line);
+}
+
+.meal-footnote {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin-top: 1rem;
+  font-size: 0.73rem;
+  line-height: 1.55;
+  color: var(--pc-muted);
+}
+
+.meal-footnote pc-icon {
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+}
+
+.meal-footnote a {
+  flex: 0 0 auto;
+  font-weight: 700;
+  color: var(--pc-forest);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+/* ---------- Modal de eliminación ---------- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+}
+
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(23, 52, 42, 0.5);
+  backdrop-filter: blur(3px);
+}
+
+.modal__card {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: 0.55rem;
+  width: min(100%, 420px);
+  padding: 1.5rem;
+  border-radius: var(--pc-radius-md);
+  background: var(--pc-white);
+  box-shadow: var(--pc-shadow-md);
+}
+
+.modal__icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.2rem;
+  border-radius: 14px;
+  background: var(--pc-danger-bg);
+  color: var(--pc-danger);
+}
+
+.modal__card h2 {
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+  color: var(--pc-forest-deep);
+}
+
+.modal__card p {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--pc-muted);
+}
+
+.modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-top: 0.75rem;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filter-actions {
+    grid-column: 1 / -1;
+  }
+
+  .meal-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .meal-card {
+      transition: none;
+    }
+  }
+
+  .meal-card__identity {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .meal-card__facts {
+    grid-template-columns: 1fr;
+  }
+
+  .modal__actions .pc-btn {
+    flex: 1;
+  }
+}

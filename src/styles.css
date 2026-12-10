@@ -1,1 +1,446 @@
-/* You can add global styles to this file, and also import other style files */
+/* ============================================================
+   Perronal Chef — sistema de diseño global
+   Paleta, tipografía, botones, tarjetas y formularios.
+   ============================================================ */
+
+:root {
+  /* Colores de marca */
+  --pc-forest: #49372d;
+  --pc-forest-deep: #3d2d24;
+  --pc-forest-soft: #d99056;
+  --pc-terracotta: #b96748;
+  --pc-sage: #84966b;
+  --pc-mint: #edf0e5;
+  --pc-cream: #f5e9d8;
+  --pc-white: #fffcf7;
+
+  /* Texto y superficies */
+  --pc-ink: #49372d;
+  --pc-muted: #75665c;
+  --pc-line: #e9dccb;
+  --pc-line-strong: #d8c5b0;
+
+  /* Estados */
+  --pc-success: #526b43;
+  --pc-success-bg: #edf0e5;
+  --pc-warning: #895b28;
+  --pc-warning-bg: #fbf1e2;
+  --pc-danger: #a33a32;
+  --pc-danger-bg: #fbeceb;
+
+  /* Sombras y radios */
+  --pc-shadow-sm: 0 2px 8px rgba(73, 55, 45, 0.06);
+  --pc-shadow-md: 0 16px 38px rgba(73, 55, 45, 0.1);
+  --pc-radius-sm: 12px;
+  --pc-radius-md: 20px;
+  --pc-radius-lg: 30px;
+
+  /* Tipografía */
+  --pc-font: "Segoe UI", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --pc-sidebar-width: 268px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--pc-font);
+  color: var(--pc-ink);
+  background: var(--pc-cream);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-image: radial-gradient(circle at 95% 5%, rgba(217, 144, 86, 0.08), transparent 25rem);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--pc-sage) 70%, white);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--pc-mint);
+  color: var(--pc-forest-deep);
+}
+
+/* ---------- Layout ---------- */
+
+.pc-container {
+  width: min(100% - 2rem, 1180px);
+  margin-inline: auto;
+}
+
+.pc-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.pc-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* ---------- Tarjetas ---------- */
+
+.pc-card {
+  background: var(--pc-white);
+  border: 1px solid var(--pc-line);
+  border-radius: var(--pc-radius-md);
+  box-shadow: var(--pc-shadow-sm);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.pc-card--padded {
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+}
+
+.pc-card--flat {
+  box-shadow: none;
+}
+
+/* ---------- Tipografía ---------- */
+
+.pc-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pc-forest);
+}
+
+.pc-muted {
+  color: var(--pc-muted);
+}
+
+.pc-section-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.pc-divider {
+  height: 1px;
+  background: var(--pc-line);
+  border: 0;
+}
+
+/* ---------- Botones ---------- */
+
+.pc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.65rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.pc-btn--primary {
+  background: var(--pc-forest);
+  color: var(--pc-white);
+}
+
+.pc-btn--primary:hover {
+  background: var(--pc-forest-deep);
+  transform: translateY(-1px);
+}
+
+.pc-btn--secondary {
+  background: var(--pc-white);
+  color: var(--pc-forest);
+  border-color: var(--pc-line-strong);
+}
+
+.pc-btn--secondary:hover {
+  background: var(--pc-mint);
+  border-color: var(--pc-terracotta);
+}
+
+.pc-btn--ghost {
+  background: transparent;
+  color: var(--pc-forest);
+}
+
+.pc-btn--ghost:hover {
+  background: var(--pc-mint);
+}
+
+.pc-btn--sm {
+  min-height: 36px;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.82rem;
+}
+
+.pc-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---------- Etiquetas ---------- */
+
+.pc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: var(--pc-mint);
+  color: var(--pc-forest);
+}
+
+.pc-badge--warning {
+  background: var(--pc-warning-bg);
+  color: var(--pc-warning);
+}
+
+.pc-badge--success {
+  background: var(--pc-success-bg);
+  color: var(--pc-success);
+}
+
+.pc-badge--danger {
+  background: var(--pc-danger-bg);
+  color: var(--pc-danger);
+}
+
+.pc-badge--neutral {
+  background: #eef1ec;
+  color: var(--pc-muted);
+}
+
+/* ---------- Botones de estado ---------- */
+
+.pc-btn--danger {
+  background: transparent;
+  color: var(--pc-danger);
+  border-color: color-mix(in srgb, var(--pc-danger) 30%, var(--pc-line));
+}
+
+.pc-btn--danger:hover {
+  background: var(--pc-danger-bg);
+  border-color: var(--pc-danger);
+}
+
+.pc-btn--danger-solid {
+  background: var(--pc-danger);
+  color: var(--pc-white);
+}
+
+.pc-btn--danger-solid:hover {
+  background: color-mix(in srgb, var(--pc-danger) 85%, black);
+}
+
+/* ---------- Formularios ---------- */
+
+.pc-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.pc-label {
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--pc-ink);
+}
+
+.pc-input,
+.pc-select,
+.pc-textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--pc-line-strong);
+  border-radius: var(--pc-radius-sm);
+  background: var(--pc-white);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.pc-input:focus,
+.pc-select:focus,
+.pc-textarea:focus {
+  outline: none;
+  border-color: var(--pc-sage);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc-sage) 22%, transparent);
+}
+
+.pc-hint {
+  font-size: 0.78rem;
+  color: var(--pc-muted);
+}
+
+.pc-error {
+  font-size: 0.78rem;
+  color: var(--pc-danger);
+}
+
+/* ---------- Autenticación ---------- */
+
+.auth-card {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.auth-card__head h2 {
+  margin-top: 0.35rem;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  letter-spacing: -0.03em;
+  color: var(--pc-forest-deep);
+}
+
+.auth-card__head p:last-child {
+  margin-top: 0.4rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--pc-muted);
+}
+
+.auth-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.auth-form__label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.auth-form__toggle {
+  padding: 0.15rem 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--pc-forest);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.auth-form__toggle:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-form__submit {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.auth-card__switch {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--pc-muted);
+}
+
+.auth-card__switch a {
+  font-weight: 700;
+  color: var(--pc-forest);
+}
+
+.auth-card__switch a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--pc-danger) 25%, var(--pc-line));
+  border-radius: var(--pc-radius-sm);
+  background: var(--pc-danger-bg);
+  color: var(--pc-danger);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.auth-alert pc-icon {
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+}
+
+/* ---------- Accesibilidad ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

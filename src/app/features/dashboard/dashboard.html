@@ -1,0 +1,241 @@
+<div class="dashboard">
+  <section class="hero">
+    <div class="hero__copy">
+      <p class="hero__date">{{ today }}</p>
+      <h1>Hola, <span>{{ firstName() }}</span></h1>
+      <p class="hero__lead">
+        Organiza la alimentación de tus perros, estima su energía diaria y lleva un seguimiento
+        claro, sin promesas mágicas.
+      </p>
+      <div class="hero__actions">
+        <a class="pc-btn pc-btn--primary" routerLink="/perros">
+          {{ dogs().length === 0 ? 'Registrar mi primer perro' : 'Ver mis perros' }}
+          <pc-icon name="arrow-right" [size]="18" />
+        </a>
+        <a class="pc-btn pc-btn--hero-ghost" routerLink="/nutricion">Ver calculadora</a>
+      </div>
+      <p class="hero__note">
+        <pc-icon name="shield" [size]="15" />
+        Herramienta educativa. No sustituye la evaluación de un veterinario.
+      </p>
+    </div>
+
+    <div class="hero__art">
+      <img
+        class="hero__photo"
+        src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=960&q=85"
+        alt="Perro disfrutando de un momento al aire libre"
+      />
+      <span class="hero__photo-caption">
+        <pc-icon name="paw" [size]="16" />
+        Bienestar, todos los días
+      </span>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Resumen general">
+    @for (stat of stats(); track stat.label) {
+      <article class="pc-card stat">
+        <span class="stat__icon"><pc-icon [name]="stat.icon" [size]="20" /></span>
+        <div>
+          <p class="stat__label">{{ stat.label }}</p>
+          <p class="stat__value">{{ stat.value }}</p>
+          <p class="stat__hint">{{ stat.hint }}</p>
+        </div>
+      </article>
+    }
+  </section>
+
+  <section class="daily pc-card pc-card--padded" aria-labelledby="daily-title">
+    <div class="daily__head">
+      <div>
+        <p class="pc-eyebrow">Diario de hoy</p>
+        <h2 class="pc-section-title" id="daily-title">Alimentación registrada</h2>
+      </div>
+      <span class="daily__count">
+        <strong>{{ todayMeals().length }}</strong>
+        {{ todayMeals().length === 1 ? 'comida' : 'comidas' }}
+      </span>
+    </div>
+
+    @if (todayMeals().length === 0) {
+      <div class="daily__empty">
+        <span class="daily__icon"><pc-icon name="bowl" [size]="20" /></span>
+        <p>Aún no hay comidas para hoy. Puedes registrar una cuando quieras.</p>
+        <a class="pc-btn pc-btn--secondary pc-btn--sm" routerLink="/alimentacion/nueva">
+          Registrar comida
+          <pc-icon name="arrow-right" [size]="15" />
+        </a>
+      </div>
+    } @else {
+      <ul class="daily__list">
+        @for (item of todayMeals(); track item.meal.id) {
+          <li>
+            <span class="daily__icon"><pc-icon name="bowl" [size]="18" /></span>
+            <div class="daily__meal">
+              <strong>{{ item.meal.foodName }}</strong>
+              <small>{{ item.dogName }} · {{ mealTypeLabel(item.meal.mealType) }} · {{ item.meal.time }}</small>
+            </div>
+            <span class="daily__portion">{{ formatGrams(item.meal.amountGrams) }}</span>
+          </li>
+        }
+      </ul>
+      <a class="daily__link" routerLink="/alimentacion">
+        Ver diario completo
+        <pc-icon name="arrow-right" [size]="15" />
+      </a>
+    }
+  </section>
+
+  <div class="columns">
+    <section class="pc-card pc-card--padded">
+      <div class="card-head">
+        <div>
+          <p class="pc-eyebrow">Tus perros</p>
+          <h2 class="pc-section-title">Perfiles registrados</h2>
+        </div>
+        <a class="pc-btn pc-btn--ghost pc-btn--sm" routerLink="/perros">
+          Gestionar
+          <pc-icon name="arrow-right" [size]="15" />
+        </a>
+      </div>
+
+      @if (dogs().length === 0) {
+        <pc-empty-state
+          icon="paw"
+          title="Todavía no hay perros"
+          message="Crea el primer perfil para empezar a organizar su alimentación y su seguimiento."
+        >
+          <a class="pc-btn pc-btn--primary pc-btn--sm" routerLink="/perros">Crear perfil</a>
+        </pc-empty-state>
+      } @else {
+        <ul class="dog-mini">
+          @for (dog of dogs().slice(0, 3); track dog.id) {
+            <li>
+              <span class="dog-mini__avatar"><pc-icon name="paw" [size]="16" /></span>
+              <div class="dog-mini__info">
+                <strong>{{ dog.name }}</strong>
+                <small>{{ dog.breed || 'Raza sin especificar' }} · {{ formatWeight(dog.weightKg) }}</small>
+              </div>
+              @let bcs = bodyCondition(dog.bcs);
+              <span class="pc-badge pc-badge--{{ bcs.tone }}">{{ bcs.label }}</span>
+            </li>
+          }
+        </ul>
+        <a class="pc-btn pc-btn--ghost pc-btn--sm dog-mini__link" routerLink="/perros">
+          Ver todos los perfiles
+          <pc-icon name="arrow-right" [size]="15" />
+        </a>
+      }
+    </section>
+
+    <section class="pc-card pc-card--padded nutrition">
+      <div class="card-head">
+        <div>
+          <p class="pc-eyebrow">Nutrición</p>
+          <h2 class="pc-section-title">Resumen energético</h2>
+        </div>
+        <span class="pc-badge">FEDIAF 2025</span>
+      </div>
+
+      <div class="nutrition__body">
+        <span class="nutrition__icon"><pc-icon name="calculator" [size]="26" /></span>
+        <h3>Calcula su energía diaria</h3>
+        <p>
+          Elige un perro adulto sano y su actividad para ver el RER y el MER con fuentes FEDIAF 2025.
+        </p>
+        <a class="pc-btn pc-btn--secondary pc-btn--sm" routerLink="/nutricion">
+          Abrir calculadora
+        </a>
+      </div>
+
+      <p class="nutrition__note">
+        <pc-icon name="shield" [size]="15" />
+        Los valores son un punto de partida, no una prescripción.
+      </p>
+    </section>
+
+  </div>
+
+  <section class="source-tip" aria-labelledby="source-tip-title">
+    <span class="source-tip__mark"><pc-icon name="book" [size]="21" /></span>
+    <div>
+      <p class="pc-eyebrow">Consejo con respaldo</p>
+      <h2 id="source-tip-title">El peso es solo una parte del seguimiento</h2>
+      <p>
+        La guía WSAVA recomienda valorar también la condición corporal. En su escala de 9 puntos,
+        el rango ideal de referencia es 4–5; consulta la guía y conversa con tu veterinario.
+      </p>
+    </div>
+    <a
+      class="pc-btn pc-btn--secondary pc-btn--sm"
+      [routerLink]="['/fuentes']"
+      fragment="wsava-bcs"
+    >
+      Ver fuente WSAVA
+      <pc-icon name="arrow-right" [size]="15" />
+    </a>
+  </section>
+
+  <section class="quick">
+    <div class="quick__head">
+      <p class="pc-eyebrow">Accesos rápidos</p>
+      <h2 class="pc-section-title">¿Qué quieres hacer hoy?</h2>
+    </div>
+
+    <div class="quick__grid">
+      @for (action of quickActions; track action.path) {
+        <a class="quick__item" [routerLink]="action.path">
+          <span class="quick__icon"><pc-icon [name]="action.icon" [size]="21" /></span>
+          <span class="quick__text">
+            <strong>{{ action.label }}</strong>
+            <small>{{ action.description }}</small>
+          </span>
+          <pc-icon name="arrow-right" [size]="16" />
+        </a>
+      }
+    </div>
+  </section>
+
+  <section class="pc-card pc-card--padded">
+    <div class="card-head">
+      <div>
+        <p class="pc-eyebrow">Actividad</p>
+        <h2 class="pc-section-title">Últimos registros</h2>
+      </div>
+      <a class="pc-btn pc-btn--ghost pc-btn--sm" routerLink="/alimentacion">Ver historial</a>
+    </div>
+
+    @if (recentMeals().length === 0) {
+      <div class="recent">
+        <span class="recent__icon"><pc-icon name="clock" [size]="20" /></span>
+        <div>
+          <strong>Sin actividad todavía</strong>
+          <p>Las comidas, los cambios de peso y las comidas planificadas aparecerán aquí.</p>
+        </div>
+      </div>
+    } @else {
+      <ul class="recent-list">
+        @for (item of recentMeals(); track item.meal.id) {
+          <li class="recent-item">
+            <span class="recent__icon"><pc-icon name="bowl" [size]="18" /></span>
+            <div class="recent-item__copy">
+              <strong>{{ item.meal.foodName }}</strong>
+              <p>
+                {{ item.dogName }} · {{ mealTypeLabel(item.meal.mealType) }} ·
+                {{ formatDateLabel(item.meal.date) }}, {{ item.meal.time }}
+              </p>
+            </div>
+            <span class="recent-item__energy">
+              @if (item.energyKcal !== null) {
+                {{ formatKcal(item.energyKcal) }} kcal
+              } @else {
+                Sin kcal
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>

@@ -1,0 +1,132 @@
+<pc-page-header
+  eyebrow="Perfiles"
+  title="Mis perros"
+  description="Cada perro tiene su propia ficha con edad, peso y condición corporal. Estos datos serán la base de la estimación energética."
+>
+  <a class="pc-btn pc-btn--primary" routerLink="/perros/nuevo">
+    <pc-icon name="plus" [size]="18" />
+    Agregar perro
+  </a>
+</pc-page-header>
+
+@if (dogs().length === 0) {
+  <section class="pc-card pc-card--padded dog-empty">
+    <pc-empty-state
+      icon="paw"
+      title="Todavía no hay perros"
+      message="Crea el primer perfil para organizar su alimentación. Solo necesitas su nombre, fecha de nacimiento, peso y condición corporal."
+    >
+      <a class="pc-btn pc-btn--primary" routerLink="/perros/nuevo">
+        Crear el primer perfil
+        <pc-icon name="arrow-right" [size]="16" />
+      </a>
+    </pc-empty-state>
+  </section>
+} @else {
+  <div class="dog-toolbar">
+    <p>
+      <strong>{{ dogs().length }}</strong>
+      {{ dogs().length === 1 ? 'perfil registrado' : 'perfiles registrados' }}
+    </p>
+    <span class="pc-badge pc-badge--neutral">Datos guardados en este navegador</span>
+  </div>
+
+  <section class="dog-grid" aria-label="Perros registrados">
+    @for (dog of dogs(); track dog.id) {
+      <article class="dog-card pc-card">
+        <div class="dog-card__top">
+          <span class="dog-avatar" aria-hidden="true">
+            <pc-icon name="paw" [size]="24" />
+          </span>
+
+          <div class="dog-card__identity">
+            <h2>{{ dog.name }}</h2>
+            <p>{{ dog.breed || 'Raza sin especificar' }} · {{ sexLabel(dog.sex) }}</p>
+          </div>
+
+          @let bcs = bodyCondition(dog.bcs);
+          <span class="pc-badge pc-badge--{{ bcs.tone }}">
+            {{ bcs.label }} · {{ dog.bcs }}/9
+          </span>
+        </div>
+
+        <dl class="dog-facts">
+          <div>
+            <dt>Edad</dt>
+            <dd>{{ ageLabel(dog.birthDate) }}</dd>
+          </div>
+          <div>
+            <dt>Peso actual</dt>
+            <dd>{{ formatWeight(dog.weightKg) }}</dd>
+          </div>
+          <div>
+            <dt>Nacimiento</dt>
+            <dd>{{ formatDate(dog.birthDate) }}</dd>
+          </div>
+        </dl>
+
+        @if (dog.notes) {
+          <p class="dog-card__notes">{{ dog.notes }}</p>
+        }
+
+        <div class="dog-card__actions">
+          <a
+            class="pc-btn pc-btn--secondary pc-btn--sm"
+            [routerLink]="['/perros', dog.id, 'editar']"
+          >
+            <pc-icon name="edit" [size]="15" />
+            Editar
+          </a>
+          <button
+            class="pc-btn pc-btn--danger pc-btn--sm"
+            type="button"
+            (click)="requestDelete(dog)"
+          >
+            <pc-icon name="trash" [size]="15" />
+            Eliminar
+          </button>
+        </div>
+      </article>
+    }
+  </section>
+
+  <p class="dog-footnote">
+    <pc-icon name="info" [size]="15" />
+    La condición corporal es una referencia de cribado. Si está fuera del rango ideal, consulta a
+    un veterinario antes de cambiar la dieta.
+  </p>
+}
+
+@if (pendingDelete(); as dog) {
+  <div class="modal">
+    <button
+      class="modal__backdrop"
+      type="button"
+      aria-label="Cancelar eliminación"
+      (click)="cancelDelete()"
+    ></button>
+
+    <section
+      class="modal__card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-dog-title"
+      aria-describedby="delete-dog-description"
+    >
+      <span class="modal__icon"><pc-icon name="trash" [size]="24" /></span>
+      <h2 id="delete-dog-title">Eliminar a {{ dog.name }}</h2>
+      <p id="delete-dog-description">
+        Se borrará su perfil y sus datos de este navegador. Esta acción no se puede deshacer.
+      </p>
+
+      <div class="modal__actions">
+        <button class="pc-btn pc-btn--secondary" type="button" (click)="cancelDelete()">
+          Cancelar
+        </button>
+        <button class="pc-btn pc-btn--danger-solid" type="button" (click)="confirmDelete()">
+          Sí, eliminar
+        </button>
+      </div>
+    </section>
+  </div>
+}

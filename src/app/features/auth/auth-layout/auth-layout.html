@@ -1,0 +1,63 @@
+<div class="auth">
+  <aside class="auth__brand">
+    <a class="auth__logo" routerLink="/login" aria-label="Perronal Chef">
+      <span class="auth__logo-mark"><pc-icon name="bowl" [size]="22" /></span>
+      <span class="auth__logo-text">
+        <strong>Perronal</strong>
+        <span>Chef</span>
+      </span>
+    </a>
+
+    <div class="auth__pitch">
+      <p class="auth__eyebrow">Nutrición canina organizada</p>
+      <h1>La comida de tu perro, <span>en orden.</span></h1>
+      <p class="auth__lead">
+        Perfiles, estimaciones energéticas y seguimiento en un solo lugar. Sin promesas mágicas y
+        con las fuentes a la vista.
+      </p>
+
+      <ul class="auth__features">
+        <li>
+          <span><pc-icon name="paw" [size]="18" /></span>
+          Un perfil para cada perro
+        </li>
+        <li>
+          <span><pc-icon name="calculator" [size]="18" /></span>
+          RER y MER con fuentes verificables
+        </li>
+        <li>
+          <span><pc-icon name="chart" [size]="18" /></span>
+          Evolución de peso clara y sencilla
+        </li>
+      </ul>
+    </div>
+
+    <p class="auth__disclaimer">
+      <pc-icon name="shield" [size]="16" />
+      Herramienta educativa. No sustituye la evaluación de un veterinario.
+    </p>
+
+    <div class="auth__art" aria-hidden="true">
+      <pc-icon name="bowl" [size]="64" />
+    </div>
+  </aside>
+
+  <main class="auth__panel">
+    <div class="auth__panel-inner">
+      <a class="auth__mobile-logo" routerLink="/login" aria-label="Perronal Chef">
+        <span class="auth__logo-mark"><pc-icon name="bowl" [size]="20" /></span>
+        <span class="auth__logo-text">
+          <strong>Perronal</strong>
+          <span>Chef</span>
+        </span>
+      </a>
+
+      <ng-content />
+    </div>
+
+    <p class="auth__demo">
+      <pc-icon name="info" [size]="14" />
+      Autenticación simulada para el proyecto académico. No uses contraseñas reales.
+    </p>
+  </main>
+</div>

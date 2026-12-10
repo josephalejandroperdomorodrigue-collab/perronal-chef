@@ -1,0 +1,98 @@
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" [class.is-open]="menuOpen()">
+    <a class="brand" routerLink="/dashboard" aria-label="Perronal Chef, ir al panel">
+      <span class="brand__mark"><pc-icon name="bowl" [size]="22" /></span>
+      <span class="brand__text">
+        <strong>Perronal</strong>
+        <span>Chef</span>
+      </span>
+    </a>
+
+    <button
+      class="sidebar__close"
+      type="button"
+      aria-label="Cerrar menú"
+      (click)="closeMenu()"
+    >
+      <pc-icon name="close" [size]="20" />
+    </button>
+
+    <p class="sidebar__label">Menú principal</p>
+
+    <nav class="nav" aria-label="Navegación principal">
+      @for (item of navItems; track item.path) {
+        <a
+          class="nav__link"
+          [routerLink]="item.path"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
+        >
+          <pc-icon [name]="item.icon" [size]="20" />
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar__foot">
+      <div class="demo-note">
+        <pc-icon name="info" [size]="18" />
+        <div>
+          <strong>Versión demo</strong>
+          <p>Los datos se guardan solo en este navegador.</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  @if (menuOpen()) {
+    <button
+      class="overlay"
+      type="button"
+      aria-label="Cerrar menú de navegación"
+      (click)="closeMenu()"
+    ></button>
+  }
+
+  <div class="main">
+    <header class="topbar">
+      <button
+        class="menu-btn"
+        type="button"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="sidebar"
+        aria-label="Abrir o cerrar menú"
+        (click)="toggleMenu()"
+      >
+        <pc-icon [name]="menuOpen() ? 'close' : 'menu'" [size]="22" />
+      </button>
+
+      <div class="topbar__context">
+        <span class="topbar__dot" aria-hidden="true"></span>
+        <span>Herramienta educativa de nutrición canina</span>
+      </div>
+
+      <div class="topbar__user">
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <div class="topbar__account">
+          <strong>{{ displayName() }}</strong>
+          <span>{{ user()?.email ?? 'Sesión local' }}</span>
+        </div>
+        <button class="logout-btn" type="button" (click)="logout()" title="Cerrar sesión">
+          <pc-icon name="logout" [size]="18" />
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content" id="contenido">
+      <router-outlet />
+    </main>
+
+    <footer class="foot">
+      <span>Perronal Chef · Proyecto académico</span>
+      <a routerLink="/fuentes">Ver fuentes y advertencias</a>
+    </footer>
+  </div>
+</div>

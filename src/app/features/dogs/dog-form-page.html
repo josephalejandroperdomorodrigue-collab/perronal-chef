@@ -1,0 +1,235 @@
+<pc-page-header
+  [eyebrow]="editing ? 'Editar perfil' : 'Nuevo perfil'"
+  [title]="editing ? 'Editar a ' + (existing?.name ?? '') : 'Agregar un perro'"
+  [description]="
+    editing
+      ? 'Actualiza los datos de tu perro. Los cambios se guardan en este navegador.'
+      : 'Completa la ficha básica. Estos datos alimentan la calculadora nutricional y el diario de comidas.'
+  "
+>
+  <a class="pc-btn pc-btn--ghost" routerLink="/perros">
+    <pc-icon name="arrow-left" [size]="17" />
+    Volver a mis perros
+  </a>
+</pc-page-header>
+
+@if (notFound()) {
+  <section class="pc-card pc-card--padded">
+    <pc-empty-state
+      icon="info"
+      title="No encontramos este perro"
+      message="Puede que se haya eliminado o que el enlace no sea válido. Vuelve a la lista para continuar."
+    >
+      <a class="pc-btn pc-btn--primary" routerLink="/perros">Ir a mis perros</a>
+    </pc-empty-state>
+  </section>
+} @else {
+  <form class="dog-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="dog-form__main">
+      <section class="pc-card pc-card--padded form-section">
+        <div class="form-section__head">
+          <span class="form-section__icon"><pc-icon name="paw" [size]="20" /></span>
+          <div>
+            <h2>Datos básicos</h2>
+            <p>Identifica a tu perro y su etapa de vida.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="pc-field">
+            <label class="pc-label" for="dog-name">Nombre *</label>
+            <input
+              id="dog-name"
+              class="pc-input"
+              type="text"
+              formControlName="name"
+              autocomplete="off"
+              placeholder="Ej. Luna"
+              [attr.aria-invalid]="name.touched && name.invalid"
+              [attr.aria-describedby]="name.touched && name.invalid ? 'dog-name-error' : null"
+            />
+            @if (name.touched && name.hasError('required')) {
+              <p id="dog-name-error" class="pc-error">El nombre es obligatorio.</p>
+            } @else if (name.touched && name.hasError('minlength')) {
+              <p id="dog-name-error" class="pc-error">Usa al menos 2 caracteres.</p>
+            } @else if (name.touched && name.hasError('maxlength')) {
+              <p id="dog-name-error" class="pc-error">Máximo 40 caracteres.</p>
+            }
+          </div>
+
+          <div class="pc-field">
+            <label class="pc-label" for="dog-breed">Raza</label>
+            <input
+              id="dog-breed"
+              class="pc-input"
+              type="text"
+              formControlName="breed"
+              autocomplete="off"
+              placeholder="Ej. Mestiza, Labrador…"
+            />
+            <p class="pc-hint">Opcional. Si no la conoces, déjalo vacío.</p>
+          </div>
+
+          <div class="pc-field">
+            <label class="pc-label" for="dog-sex">Sexo *</label>
+            <select
+              id="dog-sex"
+              class="pc-select"
+              formControlName="sex"
+              [attr.aria-invalid]="form.controls.sex.touched && form.controls.sex.invalid"
+            >
+              <option value="" disabled>Selecciona una opción</option>
+              <option value="hembra">Hembra</option>
+              <option value="macho">Macho</option>
+            </select>
+            @if (form.controls.sex.touched && form.controls.sex.invalid) {
+              <p class="pc-error">Selecciona el sexo.</p>
+            }
+          </div>
+
+          <div class="pc-field">
+            <label class="pc-label" for="dog-birth">Fecha de nacimiento *</label>
+            <input
+              id="dog-birth"
+              class="pc-input"
+              type="date"
+              formControlName="birthDate"
+              [attr.max]="today"
+              [attr.aria-invalid]="birthDate.touched && birthDate.invalid"
+              [attr.aria-describedby]="
+                birthDate.touched && birthDate.invalid ? 'dog-birth-error' : null
+              "
+            />
+            @if (birthDate.touched && birthDate.hasError('required')) {
+              <p id="dog-birth-error" class="pc-error">La fecha es obligatoria.</p>
+            } @else if (birthDate.touched && birthDate.hasError('futureDate')) {
+              <p id="dog-birth-error" class="pc-error">La fecha no puede estar en el futuro.</p>
+            }
+            @if (!birthDate.touched || birthDate.valid) {
+              <p class="pc-hint">Si no la sabes con exactitud, usa una fecha aproximada.</p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="pc-card pc-card--padded form-section">
+        <div class="form-section__head">
+          <span class="form-section__icon"><pc-icon name="scale" [size]="20" /></span>
+          <div>
+            <h2>Peso y condición corporal</h2>
+            <p>La condición corporal se evalúa palpando costillas, cintura y cadera.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="pc-field">
+            <label class="pc-label" for="dog-weight">Peso actual (kg) *</label>
+            <input
+              id="dog-weight"
+              class="pc-input"
+              type="number"
+              formControlName="weightKg"
+              inputmode="decimal"
+              min="0.5"
+              max="90"
+              step="0.1"
+              placeholder="Ej. 12.4"
+              [attr.aria-invalid]="weightKg.touched && weightKg.invalid"
+              [attr.aria-describedby]="
+                weightKg.touched && weightKg.invalid ? 'dog-weight-error' : null
+              "
+            />
+            @if (weightKg.touched && weightKg.hasError('required')) {
+              <p id="dog-weight-error" class="pc-error">El peso es obligatorio.</p>
+            } @else if (weightKg.touched && weightKg.hasError('min')) {
+              <p id="dog-weight-error" class="pc-error">El peso debe ser mayor o igual a 0,5 kg.</p>
+            } @else if (weightKg.touched && weightKg.hasError('max')) {
+              <p id="dog-weight-error" class="pc-error">Revisa el peso: el máximo es 90 kg.</p>
+            }
+          </div>
+
+          <div class="pc-field">
+            <label class="pc-label" for="dog-bcs">Condición corporal (escala 1–9) *</label>
+            <select id="dog-bcs" class="pc-select" formControlName="bcs">
+              @for (option of bcsOptions; track option.value) {
+                <option [ngValue]="option.value">{{ option.label }}</option>
+              }
+            </select>
+            <p class="pc-hint">Rango ideal en adultos: 4–5. Ahora: {{ bcsHint() }}.</p>
+          </div>
+
+          <div class="pc-field pc-field--full">
+            <label class="pc-label" for="dog-notes">Notas y observaciones</label>
+            <textarea
+              id="dog-notes"
+              class="pc-textarea"
+              formControlName="notes"
+              rows="3"
+              maxlength="300"
+              placeholder="Alergias, preferencias, medicación o cualquier dato útil."
+              [attr.aria-invalid]="notes.touched && notes.invalid"
+            ></textarea>
+            <div class="form-counter">
+              <span class="pc-hint">Opcional. No sustituye una historia clínica.</span>
+              <span class="pc-hint">{{ notes.value.length }}/300</span>
+            </div>
+            @if (notes.touched && notes.hasError('maxlength')) {
+              <p class="pc-error">Máximo 300 caracteres.</p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <a class="pc-btn pc-btn--secondary" routerLink="/perros">Cancelar</a>
+        <button class="pc-btn pc-btn--primary" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Guardando...' : editing ? 'Guardar cambios' : 'Crear perfil' }}
+          @if (!saving()) {
+            <pc-icon name="check" [size]="17" />
+          }
+        </button>
+      </div>
+    </div>
+
+    <aside class="dog-form__aside">
+      <section class="pc-card pc-card--padded aside-card">
+        <span class="aside-card__icon"><pc-icon name="scale" [size]="22" /></span>
+        <h2>Cómo leer la escala 1–9</h2>
+        <p>
+          La condición corporal no es solo el peso: se evalúa con la palpación de costillas,
+          vértebras, cintura y cadera.
+        </p>
+
+        <ul class="bcs-scale">
+          <li><span class="bcs-dot bcs-dot--low"></span> 1–3 · Bajo peso</li>
+          <li><span class="bcs-dot bcs-dot--ideal"></span> 4–5 · Ideal</li>
+          <li><span class="bcs-dot bcs-dot--high"></span> 6–7 · Sobrepeso</li>
+          <li><span class="bcs-dot bcs-dot--obese"></span> 8–9 · Obesidad</li>
+        </ul>
+
+        <p class="aside-card__note">
+          <pc-icon name="info" [size]="15" />
+          Es una referencia de cribado, no un diagnóstico. Si está fuera del rango ideal, consulta a
+          un veterinario.
+        </p>
+
+        <a class="pc-btn pc-btn--ghost pc-btn--sm" routerLink="/fuentes">
+          Ver fuentes WSAVA
+          <pc-icon name="arrow-right" [size]="15" />
+        </a>
+      </section>
+
+      <section class="pc-card pc-card--padded aside-card aside-card--soft">
+        <h2>¿Por qué pedimos estos datos?</h2>
+        <p>
+          La edad, el peso y la condición corporal son la base para estimar la energía diaria
+          (RER y MER). Sin ellos, cualquier cálculo sería una invención.
+        </p>
+        <p>
+          La calculadora muestra un rango estimado y advertencias claras cuando falta información
+          o el perro está fuera del alcance del proyecto. El diario de comidas usa el mismo perfil.
+        </p>
+      </section>
+    </aside>
+  </form>
+}

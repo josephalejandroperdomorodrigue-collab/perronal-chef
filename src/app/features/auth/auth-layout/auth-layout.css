@@ -1,0 +1,228 @@
+:host {
+  display: block;
+}
+
+.auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  min-height: 100dvh;
+  background: var(--pc-cream);
+}
+
+/* ---------- Panel de marca ---------- */
+
+.auth__brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  overflow: hidden;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background:
+    radial-gradient(circle at 82% 18%, rgba(217, 144, 86, 0.4), transparent 46%),
+    linear-gradient(150deg, #49372d, #684638 68%, #8d503c);
+  color: var(--pc-white);
+}
+
+.auth__logo,
+.auth__mobile-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: fit-content;
+}
+
+.auth__logo {
+  position: relative;
+  z-index: 2;
+}
+
+.auth__logo-mark {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 14px;
+  background: var(--pc-forest-soft);
+  color: var(--pc-forest-deep);
+}
+
+.auth__logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.auth__logo-text strong {
+  font-size: 1.02rem;
+  letter-spacing: -0.02em;
+  color: var(--pc-white);
+}
+
+.auth__logo-text span {
+  margin-top: 0.2rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f2c99e;
+}
+
+.auth__pitch {
+  position: relative;
+  z-index: 2;
+  max-width: 34rem;
+  margin-block: auto;
+}
+
+.auth__eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--pc-mint) 66%, transparent);
+}
+
+.auth__pitch h1 {
+  max-width: 13ch;
+  margin-top: 0.6rem;
+  font-size: clamp(2.1rem, 4vw, 3.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.auth__pitch h1 span {
+  color: #f2c99e;
+}
+
+.auth__lead {
+  max-width: 44ch;
+  margin-top: 0.9rem;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--pc-white) 76%, transparent);
+}
+
+.auth__features {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+}
+
+.auth__features li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  color: color-mix(in srgb, var(--pc-white) 84%, transparent);
+}
+
+.auth__features li > span {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f2c99e;
+}
+
+.auth__disclaimer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.71rem;
+  color: color-mix(in srgb, var(--pc-mint) 58%, transparent);
+}
+
+.auth__art {
+  position: absolute;
+  right: -8rem;
+  bottom: -8rem;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  width: 30rem;
+  height: 30rem;
+  border: 1px dashed rgba(232, 240, 230, 0.18);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.auth__art::before {
+  content: "";
+  position: absolute;
+  inset: 4.5rem;
+  border: 1px solid rgba(232, 240, 230, 0.12);
+  border-radius: 50%;
+}
+
+.auth__art pc-icon {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 7rem;
+  padding: 1.4rem;
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--pc-mint);
+  transform: rotate(-6deg);
+}
+
+/* ---------- Panel del formulario ---------- */
+
+.auth__panel {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.auth__panel-inner {
+  display: grid;
+  gap: 1.25rem;
+  width: min(100%, 420px);
+}
+
+.auth__mobile-logo {
+  display: none;
+}
+
+.auth__mobile-logo .auth__logo-text strong {
+  color: var(--pc-forest-deep);
+}
+
+.auth__demo {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 44ch;
+  text-align: center;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--pc-muted);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .auth {
+    grid-template-columns: 1fr;
+  }
+
+  .auth__brand {
+    display: none;
+  }
+
+  .auth__panel {
+    min-height: 100dvh;
+    padding: 2rem 1.25rem;
+  }
+
+  .auth__mobile-logo {
+    display: flex;
+  }
+}

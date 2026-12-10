@@ -1,0 +1,297 @@
+<pc-page-header
+  [eyebrow]="editing ? 'Editar registro' : 'Nueva comida'"
+  [title]="editing ? 'Editar comida' : 'Registrar una comida'"
+  description="Anota qué comió, cuánto y a qué hora. La energía solo se calcula si copias las kcal por 100 g de la etiqueta."
+>
+  <a class="pc-btn pc-btn--ghost" routerLink="/alimentacion">
+    <pc-icon name="arrow-left" [size]="17" />
+    Volver al diario
+  </a>
+</pc-page-header>
+
+@if (notFound()) {
+  <section class="pc-card pc-card--padded">
+    <pc-empty-state
+      icon="info"
+      title="No encontramos este registro"
+      message="Puede que se haya eliminado o que el enlace no sea válido. Vuelve al diario para continuar."
+    >
+      <a class="pc-btn pc-btn--primary" routerLink="/alimentacion">Ir al diario</a>
+    </pc-empty-state>
+  </section>
+} @else if (dogs().length === 0) {
+  <section class="pc-card pc-card--padded">
+    <pc-empty-state
+      icon="paw"
+      title="Primero necesitas un perro"
+      message="Cada comida se asocia a un perro. Crea su perfil y después vuelve para registrar la alimentación."
+    >
+      <a class="pc-btn pc-btn--primary" routerLink="/perros/nuevo">
+        Crear perfil
+        <pc-icon name="arrow-right" [size]="16" />
+      </a>
+    </pc-empty-state>
+  </section>
+} @else {
+  <form class="meal-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="meal-form__main">
+      <section class="pc-card pc-card--padded form-section">
+        <div class="form-section__head">
+          <span class="form-section__icon"><pc-icon name="calendar" [size]="20" /></span>
+          <div>
+            <h2>Para quién y cuándo</h2>
+            <p>El registro se guarda en la fecha y hora locales de este navegador.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="pc-field">
+            <label class="pc-label" for="meal-dog">Perro *</label>
+            <select
+              id="meal-dog"
+              class="pc-select"
+              formControlName="dogId"
+              [attr.aria-invalid]="form.controls.dogId.touched && form.controls.dogId.invalid"
+            >
+              @for (dog of dogs(); track dog.id) {
+                <option [value]="dog.id">{{ dog.name }}</option>
+              }
+            </select>
+            @if (form.controls.dogId.touched && form.controls.dogId.invalid) {
+              <p class="pc-error">Selecciona un perro.</p>
+            }
+          </div>
+
+          <div class="pc-field">
+            <label class="pc-label" for="meal-date">Fecha *</label>
+            <input
+              id="meal-date"
+              class="pc-input"
+              type="date"
+              formControlName="date"
+              [attr.max]="today"
+              [attr.aria-invalid]="form.controls.date.touched && form.controls.date.invalid"
+            />
+            @if (form.controls.date.touched && form.controls.date.hasError('required')) {
+              <p class="pc-error">La fecha es obligatoria.</p>
+            } @else if (
+              form.controls.date.touched && form.controls.date.hasError('futureDate')
+            ) {
+              <p class="pc-error">La fecha no puede estar en el futuro.</p>
+            }
+          </div>
+
+          <div class="pc-field">
+            <label class="pc-label" for="meal-time">Hora *</label>
+            <input
+              id="meal-time"
+              class="pc-input"
+              type="time"
+              formControlName="time"
+              [attr.aria-invalid]="form.controls.time.touched && form.controls.time.invalid"
+            />
+            @if (form.controls.time.touched && form.controls.time.invalid) {
+              <p class="pc-error">Usa una hora válida en formato HH:mm.</p>
+            }
+          </div>
+
+          <div class="pc-field">
+            <label class="pc-label" for="meal-type">Tipo de comida *</label>
+            <select id="meal-type" class="pc-select" formControlName="mealType">
+              @for (option of mealTypes; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="pc-card pc-card--padded form-section">
+        <div class="form-section__head">
+          <span class="form-section__icon"><pc-icon name="bowl" [size]="20" /></span>
+          <div>
+            <h2>Qué comió</h2>
+            <p>Describe el alimento y la porción servida. No necesitas calcular nutrientes.</p>
+          </div>
+        </div>
+
+        <div class="pc-field">
+          <span class="pc-label" id="food-kind-label">Tipo de alimentación *</span>
+          <div class="food-kinds" role="radiogroup" aria-labelledby="food-kind-label">
+            @for (option of foodKinds; track option.value) {
+              <label
+                class="food-kind"
+                [class.is-selected]="foodKind() === option.value"
+                [class.is-warning]="option.tone === 'warning'"
+              >
+                <input
+                  type="radio"
+                  formControlName="foodKind"
+                  [value]="option.value"
+                />
+                <span>
+                  <strong>{{ option.label }}</strong>
+                  <small>{{ option.hint }}</small>
+                </span>
+              </label>
+            }
+          </div>
+          <p class="pc-hint">{{ foodKindHint() }}</p>
+        </div>
+
+        <div class="pc-field">
+          <label class="pc-label" for="meal-food-name">Alimento o preparación *</label>
+          <input
+            id="meal-food-name"
+            class="pc-input"
+            type="text"
+            formControlName="foodName"
+            autocomplete="off"
+            placeholder="Ej. Croquetas de pollo, pollo con arroz…"
+            [attr.aria-invalid]="foodName.touched && foodName.invalid"
+            [attr.aria-describedby]="
+              foodName.touched && foodName.invalid ? 'meal-food-name-error' : null
+            "
+          />
+          @if (foodName.touched && foodName.hasError('required')) {
+            <p id="meal-food-name-error" class="pc-error">Escribe el nombre del alimento.</p>
+          } @else if (foodName.touched && foodName.hasError('minlength')) {
+            <p id="meal-food-name-error" class="pc-error">Usa al menos 2 caracteres.</p>
+          } @else if (foodName.touched && foodName.hasError('maxlength')) {
+            <p id="meal-food-name-error" class="pc-error">Máximo 60 caracteres.</p>
+          }
+        </div>
+
+        <div class="form-grid">
+          <div class="pc-field">
+            <label class="pc-label" for="meal-grams">Porción servida (g) *</label>
+            <input
+              id="meal-grams"
+              class="pc-input"
+              type="number"
+              formControlName="amountGrams"
+              inputmode="decimal"
+              min="1"
+              max="5000"
+              step="0.1"
+              placeholder="Ej. 120"
+              [attr.aria-invalid]="amountGrams.touched && amountGrams.invalid"
+              [attr.aria-describedby]="
+                amountGrams.touched && amountGrams.invalid ? 'meal-grams-error' : null
+              "
+            />
+            @if (amountGrams.touched && amountGrams.hasError('required')) {
+              <p id="meal-grams-error" class="pc-error">Indica cuántos gramos serviste.</p>
+            } @else if (amountGrams.touched && amountGrams.invalid) {
+              <p id="meal-grams-error" class="pc-error">Usa una cantidad entre 1 y 5.000 g.</p>
+            }
+          </div>
+
+          <div class="pc-field">
+            <label class="pc-label" for="meal-kcal">Energía de la etiqueta (kcal / 100 g)</label>
+            <input
+              id="meal-kcal"
+              class="pc-input"
+              type="number"
+              formControlName="kcalPer100g"
+              inputmode="decimal"
+              min="1"
+              max="1000"
+              step="1"
+              placeholder="Opcional"
+              [attr.aria-invalid]="kcalPer100g.touched && kcalPer100g.invalid"
+            />
+            <p class="pc-hint">
+              Si el envase indica kcal/kg, divide ese número entre 10. Déjalo vacío si no está
+              disponible.
+            </p>
+            @if (kcalPer100g.touched && kcalPer100g.invalid) {
+              <p class="pc-error">Usa un valor entre 1 y 1.000 kcal por 100 g.</p>
+            }
+          </div>
+        </div>
+
+        <p class="food-warning">
+          <pc-icon name="info" [size]="15" />
+          <span>
+            {{ foodKindWarning() }}
+            <a routerLink="/fuentes">Consultar fuentes</a>
+          </span>
+        </p>
+
+        <div class="pc-field">
+          <label class="pc-label" for="meal-notes">Observaciones</label>
+          <textarea
+            id="meal-notes"
+            class="pc-textarea"
+            formControlName="notes"
+            rows="3"
+            maxlength="300"
+            placeholder="Apetito, cambios, reacciones o cualquier detalle útil."
+          ></textarea>
+          <div class="form-counter">
+            <span class="pc-hint">Opcional. No sustituye una historia clínica.</span>
+            <span class="pc-hint">{{ notes.value.length }}/300</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <a class="pc-btn pc-btn--secondary" routerLink="/alimentacion">Cancelar</a>
+        <button class="pc-btn pc-btn--primary" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Guardando...' : editing ? 'Guardar cambios' : 'Registrar comida' }}
+          @if (!saving()) {
+            <pc-icon name="check" [size]="17" />
+          }
+        </button>
+      </div>
+    </div>
+
+    <aside class="meal-form__aside">
+      @let preview = energyPreview();
+
+      <section class="pc-card pc-card--padded aside-card">
+        <p class="pc-eyebrow">Vista previa</p>
+        <h2>Energía de la porción</h2>
+
+        <div class="preview">
+          <strong>{{ preview === null ? '—' : formatKcal(preview) }}</strong>
+          <span>kcal</span>
+        </div>
+
+        @if (preview === null) {
+          <p class="aside-card__text">
+            Completa los gramos y las kcal por 100 g de la etiqueta para ver la energía de esta
+            porción. Si no tienes el dato, el registro se guarda igual.
+          </p>
+        } @else {
+          <p class="aside-card__text">
+            Gramos ÷ 100 × kcal por 100 g. Es una estimación basada en el dato del fabricante.
+          </p>
+        }
+      </section>
+
+      <section class="pc-card pc-card--padded aside-card aside-card--soft">
+        <span class="aside-card__icon"><pc-icon name="shield" [size]="22" /></span>
+        <h2>Energía no es dieta completa</h2>
+        <p>
+          Registrar las calorías de una porción no confirma que cubra proteínas, grasas, minerales
+          o vitaminas. La suficiencia de la dieta debe evaluarse aparte.
+        </p>
+        <a class="pc-btn pc-btn--ghost pc-btn--sm" routerLink="/fuentes">
+          Ver fuentes y advertencias
+          <pc-icon name="arrow-right" [size]="15" />
+        </a>
+      </section>
+
+      <section class="pc-card pc-card--padded aside-card">
+        <h2>Datos útiles</h2>
+        <ul class="tips">
+          <li>Pesa la porción siempre que puedas; las tazas cambian según el alimento.</li>
+          <li>Anota la marca y la etapa de vida del producto.</li>
+          <li>La energía de la etiqueta es informativa: no la verifica esta aplicación.</li>
+        </ul>
+      </section>
+    </aside>
+  </form>
+}
