@@ -56,4 +56,14 @@ describe('LoginPage', () => {
     expect(photo?.getAttribute('src')).toBe('golden-retriever.webp');
     expect(photo?.getAttribute('aria-hidden')).toBe('true');
   });
+
+  it('omits the desktop logo and benefit list from the photo panel', () => {
+    const fixture = TestBed.createComponent(LoginPage);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('.auth__logo')).toBeNull();
+    expect(element.querySelector('.auth__features')).toBeNull();
+  });
 });
